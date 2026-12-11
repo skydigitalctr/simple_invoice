@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly – Invoice & Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">L</span>Ledgerly</div>
+    <nav aria-label="Main">
+      <button class="tab active" data-view="dashboard">Dashboard</button>
+      <button class="tab" data-view="list">History</button>
+      <button class="tab" data-view="editor">Editor</button>
+    </nav>
+    <button class="btn primary" id="newBtn">Create invoice</button>
+  </header>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view active">
+      <div class="page-head head-row">
+        <div><h1>Dashboard</h1><p>Your billing at a glance.</p></div>
+        <button class="btn primary" id="createBtn">Create invoice</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="card-head"><h2>Recent invoices</h2><button class="icon-btn" id="viewAll">View all</button></div>
+        <ul class="recent" id="recent"></ul>
+        <div class="empty" id="recentEmpty" hidden>No invoices yet. Create your first invoice and it will show up here.</div>
+      </div>
+    </section>
+
+    <!-- Invoice list -->
+    <section id="view-list" class="view">
+      <div class="page-head">
+        <h1>Invoice History</h1>
+        <p>Search, review and manage every invoice you've created.</p>
+      </div>
+            <div class="card">
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search invoices" aria-label="Search invoices">
+          <select id="scope" aria-label="Search in">
+            <option value="all">All fields</option>
+            <option value="customer">Customer</option>
+            <option value="number">Invoice number</option>
+          </select>
+          <select id="filter" aria-label="Filter by payment status">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="overdue">Overdue</option>
+          </select>
+          <select id="sort" aria-label="Sort by date">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Invoice</th><th>Customer</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th>Status</th><th class="num">Actions</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="empty" id="empty" hidden>No invoices match. Clear the search or create a new invoice.</div>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section id="view-editor" class="view">
+      <div class="page-head">
+        <h1 id="editorTitle">New invoice</h1>
+        <p>Changes appear in the preview as you type.</p>
+      </div>
+      <div class="editor">
+        <form class="card form" id="form" novalidate>
+          <fieldset>
+            <legend>Invoice details</legend>
+            <div class="grid">
+              <label>Invoice number<input name="number" readonly aria-readonly="true"><small class="hint">Generated automatically</small></label>
+              <label>Payment status
+                <select name="status"><option value="pending">Pending</option><option value="paid">Paid</option></select>
+                <small class="hint">Unpaid invoices turn overdue after the due date</small>
+              </label>
+              <label>Invoice date<input type="date" name="issued"></label>
+              <label>Due date<input type="date" name="due"></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Customer information</legend>
+            <div class="grid">
+              <label>Name<input name="client" placeholder="Acme Corp" autocomplete="off" required></label>
+              <label>Email<input type="email" name="email" placeholder="billing@acme.com" autocomplete="off" required></label>
+              <label>Phone (optional)<input type="tel" name="phone" placeholder="+1 555 123 4567" autocomplete="off"></label>
+              <label class="span">Address<textarea name="address" rows="2" placeholder="Street, city, postal code, country" required></textarea></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Invoice items</legend>
+            <div class="items-wrap">
+              <table class="items-table">
+                <thead><tr><th>Product / service</th><th>Quantity</th><th>Unit price</th><th class="num">Amount</th><th><span class="sr-only">Remove</span></th></tr></thead>
+                <tbody id="items"></tbody>
+              </table>
+            </div>
+            <p class="err" id="itemsErr"></p>
+            <button type="button" class="btn ghost" id="addItem">Add item</button>
+          </fieldset>
+
+          <div class="summary">
+            <div class="rates">
+              <label>Discount (%)<input type="number" name="discount" min="0" max="100" step="0.1" value="0"></label>
+              <label>Tax (%)<input type="number" name="tax" min="0" max="100" step="0.1" value="0"></label>
+            </div>
+            <dl class="totals-box" aria-live="polite">
+              <div><dt>Subtotal</dt><dd id="tSub"></dd></div>
+              <div><dt id="lDisc">Discount</dt><dd id="tDisc"></dd></div>
+              <div><dt id="lTax">Tax</dt><dd id="tTax"></dd></div>
+              <div class="grand"><dt>Grand total</dt><dd id="tTotal"></dd></div>
+            </dl>
+          </div>
+          <label>Notes<textarea name="notes" rows="2" placeholder="Payment terms, bank details, thank-you note"></textarea></label>
+
+          <div class="form-actions">
+            <button type="button" class="btn ghost" id="cancel">Cancel</button>
+            <button type="submit" class="btn primary">Save invoice</button>
+          </div>
+        </form>
+
+        <div class="preview-col">
+          <div class="preview-actions">
+            <span>Live preview</span>
+            <span class="btn-group">
+              <button type="button" class="btn ghost" id="print">Print invoice</button>
+              <button type="button" class="btn primary" id="pdf">Download PDF</button>
+            </span>
+          </div>
+          <article class="invoice" id="preview" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">Developed by Hania Batool</footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="viewDlg" aria-label="Invoice details">
+    <div class="dlg-bar">
+      <strong id="viewTitle"></strong>
+      <span class="btn-group">
+        <button type="button" class="btn ghost" data-v="print">Print</button>
+        <button type="button" class="btn ghost" data-v="pdf">Download PDF</button>
+        <button type="button" class="btn ghost" data-v="edit">Edit</button>
+        <button type="button" class="btn ghost danger-btn" data-v="delete">Delete</button>
+        <button type="button" class="btn primary" data-v="close">Close</button>
+      </span>
+    </div>
+    <article class="invoice" id="viewBody"></article>
+  </dialog>
+  <div id="printArea" aria-hidden="true"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
